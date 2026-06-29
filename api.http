@@ -1,0 +1,19 @@
+@baseUrl = http://localhost:8080
+@username = admin
+@password = admin
+
+### Health check
+GET {{baseUrl}}/health
+Accept: text/plain
+
+### Validar credentials
+# Endpoint protegido por Spring Security (anyRequest().authenticated()).
+# Nota: en la config actual httpBasic esta deshabilitado.
+POST {{baseUrl}}/validar
+Content-Type: application/json
+
+{
+	"username": "admin123",
+	"password": "admin123"
+}
+
