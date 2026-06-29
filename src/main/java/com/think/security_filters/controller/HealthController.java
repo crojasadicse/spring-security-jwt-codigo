@@ -12,7 +12,7 @@ public class HealthController {
 
     @GetMapping
     public String health() {
-        return "OK";
+        return "OK-01";
     }
 
 }
