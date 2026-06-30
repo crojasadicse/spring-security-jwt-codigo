@@ -1,8 +1,12 @@
 package com.think.security_filters.jwt;
 
+import java.util.Date;
+import java.util.List;
+
 import javax.crypto.SecretKey;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -17,8 +21,6 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 public class JwtProviderImpl implements JwtProvider {
-
-
     
     private final CreateSecretKey createSecretKey;
     private final JwtProperties jwtProperties;
@@ -30,11 +32,25 @@ public class JwtProviderImpl implements JwtProvider {
         UserDetails user = (UserDetails) authentication.getPrincipal();
 
         SecretKey signingKey = createSecretKey.getSigningKey(jwtProperties.getSecret());
+        String issuer = jwtProperties.getIssuer();
+        Date now = new Date();
 
+        Date expiration = new Date(now.getTime() + jwtProperties.getExpiration());    
+        
+        
+        List<String> roles = authentication
+                        .getAuthorities()
+                        .stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .toList();        
 
         var token =  Jwts.builder()
                 .subject(user.getUsername())
+                .issuer(issuer)
                 .signWith(signingKey)
+                .issuedAt(now)
+                .expiration(expiration)
+                .claim("roles", roles)
                 .compact();
 
         return token;
