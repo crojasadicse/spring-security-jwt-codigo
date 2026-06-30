@@ -1,5 +1,6 @@
 package com.think.security_filters.jwt;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import com.think.security_filters.jwt.interfaces.JwtProvider;
 import com.think.security_filters.jwt.utils.CreateSecretKey;
 import com.think.security_filters.properties.JwtProperties;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 
@@ -35,8 +37,7 @@ public class JwtProviderImpl implements JwtProvider {
         String issuer = jwtProperties.getIssuer();
         Date now = new Date();
 
-        Date expiration = new Date(now.getTime() + jwtProperties.getExpiration());    
-        
+        Date expiration = new Date(now.getTime() + jwtProperties.getExpiration());   
         
         List<String> roles = authentication
                         .getAuthorities()
@@ -54,6 +55,40 @@ public class JwtProviderImpl implements JwtProvider {
                 .compact();
 
         return token;
+    }
+
+    @Override
+    public String extractUsername(String token) {
+        return extractClaims(token)
+                    .getSubject();
+    }
+
+    @Override
+    public Claims extractClaims(String token) {
+        SecretKey signingKey = createSecretKey.getSigningKey(jwtProperties.getSecret());
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+    }
+
+    @Override
+    public Date extractExpiration(String token) {
+        return extractClaims(token)
+                .getExpiration();
+    }
+
+    @Override
+    public boolean isExpired(String token) {
+        return extractExpiration(token)
+            .before(new Date());
+    }
+
+    @Override
+    public boolean validateToken(String token) {
+        return !isExpired(token);
     }
 
 }

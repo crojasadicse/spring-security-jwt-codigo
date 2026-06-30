@@ -1,22 +1,21 @@
 package com.think.security_filters.controller;
 
 
-import java.util.Map;
+import java.util.Date;
 
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.think.security_filters.service.impl.DatabaseUserDetailsService;
+
+import io.jsonwebtoken.Claims;
+
 import com.think.security_filters.dto.Credentials;
 import com.think.security_filters.jwt.interfaces.JwtProvider;
 
@@ -27,21 +26,16 @@ public class ValidarController {
 
     private final DatabaseUserDetailsService userDetailsService;
     
-    private final ApplicationContext applicationContext;
-
     private AuthenticationManager authenticationManager;
-
 
     private final JwtProvider jwtProvider;
 
     public ValidarController(
             DatabaseUserDetailsService userDetailsService, 
-            ApplicationContext applicationContext, 
             AuthenticationManager authenticationManager, 
             JwtProvider jwtProvider) {
 
         this.userDetailsService = userDetailsService;
-        this.applicationContext = applicationContext;
         this.authenticationManager = authenticationManager;
         this.jwtProvider = jwtProvider;
     }
@@ -66,6 +60,17 @@ public class ValidarController {
 
         var token = jwtProvider.generateToken(authentication);
         System.out.println("Generated Token: " + token);
+
+
+        //provamos los otros metodos del jwtProvider
+        String username = jwtProvider.extractUsername(token);
+        System.out.println("Extracted Username: " + username);
+
+        Date expiration = jwtProvider.extractExpiration(token);
+        System.out.println("Token Expiration: " + expiration);
+
+        Claims claims = jwtProvider.extractClaims(token);
+        System.out.println(claims);
 
     }
     
