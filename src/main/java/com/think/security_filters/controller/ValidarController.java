@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.think.security_filters.service.impl.DatabaseUserDetailsService;
 import com.think.security_filters.dto.Credentials;
+import com.think.security_filters.jwt.interfaces.JwtProvider;
 
 @RestController
 @RequestMapping("/validar")
@@ -30,18 +31,25 @@ public class ValidarController {
 
     private AuthenticationManager authenticationManager;
 
-    public ValidarController(DatabaseUserDetailsService userDetailsService, ApplicationContext applicationContext, AuthenticationManager authenticationManager) {
+
+    private final JwtProvider jwtProvider;
+
+    public ValidarController(
+            DatabaseUserDetailsService userDetailsService, 
+            ApplicationContext applicationContext, 
+            AuthenticationManager authenticationManager, 
+            JwtProvider jwtProvider) {
+
         this.userDetailsService = userDetailsService;
         this.applicationContext = applicationContext;
         this.authenticationManager = authenticationManager;
+        this.jwtProvider = jwtProvider;
     }
 
 
 
     @PostMapping
     public void testValidar(@RequestBody Credentials credentials) {
-
-
 
         Authentication usernamePasswordAuthenticationToken = 
                 new UsernamePasswordAuthenticationToken(
@@ -52,37 +60,12 @@ public class ValidarController {
             
         userDetailsService.loadUserByUsername(credentials.username());
 
-
-        SecurityContextHolder
-                .getContext()
-                .setAuthentication(authentication);                        
-
-
-
         if (authentication != null) {
             System.out.println("Authenticated: " + authentication.isAuthenticated());
         }
 
-
-        Map<String, AuthenticationProvider> providers =
-                applicationContext.getBeansOfType(AuthenticationProvider.class);
-
-        providers.forEach((name, provider) -> {
-
-            System.out.println("--------------------");
-            System.out.println("Bean: " + name);
-            System.out.println("Clase: " + provider.getClass());
-
-        
-        });
-
-
-        ProviderManager manager = (ProviderManager) authenticationManager;
-
-        manager.getProviders().forEach(provider -> {
-            System.out.println(provider.getClass().getName());
-        });
-
+        var token = jwtProvider.generateToken(authentication);
+        System.out.println("Generated Token: " + token);
 
     }
     
