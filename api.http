@@ -17,3 +17,9 @@ Content-Type: application/json
 	"password": "admin123"
 }
 
+
+### api/client
+# Endpoint protegido por Spring Security (anyRequest().authenticated()).	
+GET {{baseUrl}}/api/client
+Accept: application/json
+
